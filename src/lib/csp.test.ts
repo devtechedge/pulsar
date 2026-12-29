@@ -22,9 +22,9 @@ describe("buildCsp", () => {
         .split(";")
         .map((d) => d.trim())
         .find((d) => d.startsWith("connect-src ")) ?? "";
-    const origins = connectSrc.split(/\s+/).slice(1);
-    assert.ok(origins.includes("https://mainnet.base.org"));
-    assert.ok(origins.includes("https://sepolia.base.org"));
-    assert.ok(origins.includes("wss://*.walletconnect.com"));
+    assert.equal(
+      connectSrc,
+      "connect-src 'self' https://mainnet.base.org https://sepolia.base.org https://*.walletconnect.com wss://*.walletconnect.com"
+    );
   });
 });
