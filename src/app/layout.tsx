@@ -6,6 +6,7 @@ import { Providers } from "@/components/providers";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ThemeBootstrap } from "@/components/ThemeBootstrap";
 import { themeInitScript } from "@/lib/theme-init";
+import { buildCsp } from "@/lib/csp";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -82,12 +83,16 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+const contentSecurityPolicy = buildCsp(process.env.NODE_ENV !== "production");
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="dark" data-theme="dark" style={{ colorScheme: "dark" }} suppressHydrationWarning>
       <head>
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
+        <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy} />
         {/* Inline FOUC-prevention script - sets theme class before paint.
             JSX defaults to "dark" so SSR + first paint is always dark (no FOUC).
             The script + ThemeBootstrap then upgrade to the user's preferred theme
