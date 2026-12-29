@@ -168,15 +168,18 @@ interface Burn {
   txHash: `0x${string}`;
 }
 
+// Fixed UTC reference and seeded IDs keep the initial feed identical on the
+// server build and during client hydration; live burns append after mount.
+const BURN_FEED_REFERENCE = new Date("2026-12-30T12:00:00Z").getTime();
+
 function genInitialBurns(count: number): Burn[] {
   const out: Burn[] = [];
-  const now = Date.now();
   for (let i = 0; i < count; i++) {
     const rng = mulberry32(8800 + i * 31);
     const amount = Math.round((500 + rng() * 9500) * 100) / 100;
     out.push({
-      id: `burn-${i}-${Math.random().toString(36).slice(2, 8)}`,
-      ts: now - i * 47_000,
+      id: `burn-${i}-${mulberry32(9900 + i)().toString(36).slice(2, 8)}`,
+      ts: BURN_FEED_REFERENCE - i * 47_000,
       burner: genAddress(mulberry32(8800 + i)),
       amount,
       txHash: genTxHash(mulberry32(8800 + i * 2 + 1)),
