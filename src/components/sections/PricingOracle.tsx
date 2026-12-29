@@ -185,16 +185,24 @@ const WORKLOADS: WorkloadMeta[] = [
 // Deterministic, generated once with mulberry32
 // ---------------------------------------------------------------------------
 
+// Fixed UTC reference keeps SSR and client hydration deterministic;
+// the live interval replaces labels after mount.
+const PRICE_SERIES_REFERENCE = new Date("2026-12-30T12:00:00Z");
+
 const PRICE_24H = (() => {
   const rng = mulberry32(98765);
   const out: { t: string; v: number }[] = [];
   let v = 0.82; // $PULSAR per 1M tokens baseline
   for (let h = 23; h >= 0; h--) {
     v = Math.max(0.5, Math.min(1.3, v + (rng() - 0.5) * 0.08));
-    const d = new Date();
-    d.setHours(d.getHours() - h);
+    const d = new Date(PRICE_SERIES_REFERENCE.getTime() - h * 3_600_000);
     out.push({
-      t: d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false }),
+      t: d.toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone: "UTC",
+      }),
       v: Number(v.toFixed(4)),
     });
   }

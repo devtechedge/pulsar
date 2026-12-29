@@ -16,6 +16,5 @@ export function buildCsp(isDev: boolean): string {
     "form-action 'self'",
     "object-src 'none'",
     "base-uri 'self'",
-    "frame-ancestors 'none'",
   ].join("; ");
 }

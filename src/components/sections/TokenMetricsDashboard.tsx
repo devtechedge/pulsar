@@ -78,17 +78,22 @@ const SUPPLY_SLICES: Slice[] = [
 // Transfer volume (30d deterministic)
 // ---------------------------------------------------------------------------
 
+const VOLUME_REFERENCE = new Date("2026-12-30T00:00:00Z");
+
 const VOLUME_30D = (() => {
   const rng = mulberry32(4242);
   const out: { day: string; vol: number }[] = [];
-  const today = new Date();
   for (let i = 29; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
+    const d = new Date(VOLUME_REFERENCE);
+    d.setUTCDate(d.getUTCDate() - i);
     const base = 4_000_000 + Math.sin(i / 3) * 1_500_000;
     const jitter = (rng() - 0.5) * 2_000_000;
     out.push({
-      day: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      day: d.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      }),
       vol: Math.max(800_000, Math.round(base + jitter)),
     });
   }

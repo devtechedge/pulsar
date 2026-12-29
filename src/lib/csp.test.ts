@@ -7,7 +7,7 @@ describe("buildCsp", () => {
   it("omits unsafe-eval from production", () => {
     const csp = buildCsp(false);
     assert.doesNotMatch(csp, /unsafe-eval/);
-    assert.ok(csp.includes("frame-ancestors 'none'"));
+    assert.doesNotMatch(csp, /frame-ancestors/);
     assert.ok(csp.includes("object-src 'none'"));
   });
 

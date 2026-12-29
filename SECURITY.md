@@ -124,7 +124,7 @@ GitHub Pages uses `output: "export"`. Vercel (if used) must **not** use `output:
 
 ### Content-Security-Policy
 
-GitHub Pages ignores custom response headers, so `_headers` has been removed. A document-level CSP meta tag and a strict referrer meta tag ship in `src/app/layout.tsx` from `src/lib/csp.ts`. Production forbids `unsafe-eval`; development adds it only for React dev tooling. `connect-src` allows the two Base RPC hosts and WalletConnect endpoints. Add custom RPC hosts here when `NEXT_PUBLIC_BASE_RPC_URL` or `NEXT_PUBLIC_BASE_SEPOLIA_RPC_URL` points elsewhere. Response-level `nosniff`, `X-Frame-Options`, and COOP remain unavailable on Pages; `frame-ancestors 'none'` is enforced by the browser via the meta CSP. Vercel deployments still get the response headers in `vercel.json` (`X-Frame-Options: DENY`).
+GitHub Pages ignores custom response headers, so `_headers` has been removed. A document-level CSP meta tag and a strict referrer meta tag ship in `src/app/layout.tsx` from `src/lib/csp.ts`. Production forbids `unsafe-eval`; development adds it only for React dev tooling. `connect-src` allows the two Base RPC hosts and WalletConnect endpoints. Add custom RPC hosts here when `NEXT_PUBLIC_BASE_RPC_URL` or `NEXT_PUBLIC_BASE_SEPOLIA_RPC_URL` points elsewhere. Browsers ignore `frame-ancestors` in a meta CSP, so that directive is deliberately omitted; response-level `nosniff`, `X-Frame-Options`, COOP, and clickjacking protection remain unavailable on GitHub Pages and are accepted residual limits of this static host. Vercel deployments still get the response headers in `vercel.json` (`X-Frame-Options: DENY`).
 
 ---
 

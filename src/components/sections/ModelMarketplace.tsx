@@ -300,10 +300,13 @@ const PROVIDERS = [
 ];
 
 function featuredProvider() {
-  // pick based on ISO week so it actually rotates
-  const now = new Date();
-  const start = new Date(now.getFullYear(), 0, 1);
-  const week = Math.floor(((now.getTime() - start.getTime()) / MS_PER_DAY + start.getDay() + 1) / 7);
+  // Derive the weekly rotation from a fixed UTC reference so the static
+  // export hydrates identically regardless of build time or visitor timezone.
+  const now = new Date("2026-12-30T00:00:00Z");
+  const start = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
+  const week = Math.floor(
+    ((now.getTime() - start.getTime()) / MS_PER_DAY + start.getUTCDay() + 1) / 7
+  );
   return PROVIDERS[week % PROVIDERS.length]!;
 }
 
