@@ -17,8 +17,14 @@ describe("buildCsp", () => {
 
   it("allows the Base RPC and WalletConnect endpoints", () => {
     const csp = buildCsp(false);
-    assert.ok(csp.includes("https://mainnet.base.org"));
-    assert.ok(csp.includes("https://sepolia.base.org"));
-    assert.ok(csp.includes("wss://*.walletconnect.com"));
+    const connectSrc =
+      csp
+        .split(";")
+        .map((d) => d.trim())
+        .find((d) => d.startsWith("connect-src ")) ?? "";
+    const origins = connectSrc.split(/\s+/).slice(1);
+    assert.ok(origins.includes("https://mainnet.base.org"));
+    assert.ok(origins.includes("https://sepolia.base.org"));
+    assert.ok(origins.includes("wss://*.walletconnect.com"));
   });
 });
