@@ -1,6 +1,6 @@
 # Security Assessment - Pulsar
 
-**Date:** 2026-09-06  
+**Date:** 2026-12-30
 **Scope:** Auth, XSS, injection, CORS, secrets, Web3 surface, dependency risk  
 **Context:** Public deploy is a **static Next.js marketing site + client-side Web3** on GitHub Pages (`https://devtechedge.github.io/pulsar/`). Smart contracts are **audit-ready but not deployed** (pre-TGE). There is **no application backend**.
 
@@ -122,11 +122,15 @@ Bun is what CI and deploy use, and `bun install --frozen-lockfile` is the reprod
 
 GitHub Pages uses `output: "export"`. Vercel (if used) must **not** use `output: "standalone"` (gated). TypeScript `ignoreBuildErrors` is **off**.
 
+### Content-Security-Policy
+
+GitHub Pages ignores custom response headers, so `_headers` has been removed. A document-level CSP meta tag and a strict referrer meta tag ship in `src/app/layout.tsx` from `src/lib/csp.ts`. Production forbids `unsafe-eval`; development adds it only for React dev tooling. `connect-src` allows the two Base RPC hosts and WalletConnect endpoints. Add custom RPC hosts here when `NEXT_PUBLIC_BASE_RPC_URL` or `NEXT_PUBLIC_BASE_SEPOLIA_RPC_URL` points elsewhere. Response-level `nosniff`, `X-Frame-Options`, and COOP remain unavailable on Pages; `frame-ancestors 'none'` is enforced by the browser via the meta CSP. Vercel deployments still get the response headers in `vercel.json` (`X-Frame-Options: DENY`).
+
 ---
 
 ## 8. Residual risk & acceptance
 
-**Accepted for portfolio demo**
+**Accepted for pre-TGE demo**
 - No user authentication on the public site.
 - Mock telemetry (burns, job feed, holders) is illustrative, not on-chain.
 - Wallet connect with a demo WalletConnect project id.
@@ -146,6 +150,7 @@ GitHub Pages uses `output: "export"`. Vercel (if used) must **not** use `output:
 3. **Done:** Unit tests (`bun run test`).  
 4. **Done:** `ignoreBuildErrors: false` + Vercel/standalone hygiene.  
 5. **Done:** GitHub Dependabot + Playwright smokes + CI.
+6. **Done (30 Dec 2026):** Removed unused `@react-three/drei`, `next-themes`, and direct `source-map-js`; refreshed in-range transitive patches and overrode `ws` to `^8.23.0`. `bun audit --production` is down to 0 high / 3 moderate. The remaining `css-what@6.2.2` advisories are in RainbowKit's build-time `@vanilla-extract/css` selector parser and blocked by its `^6.1.0` range; no user-controlled selectors reach it.
 
 ---
 
@@ -161,8 +166,4 @@ npm audit --omit=dev
 
 ## Repository visibility
 
-This repository is currently **public** for portfolio review. When the open-source
-build story is no longer needed, **the GitHub repo will go private**. Making the
-repo private reduces source disclosure; it does **not** replace strong production
-secrets, auth allow-lists, webhook signatures, or Vercel/Actions environment
-hygiene. Rotate any credential that was pasted into chat, tickets, or screenshots.
+This repository is public. Source visibility is not a substitute for server-only secrets, tight auth allow-lists, signed webhooks, or hosting environment hygiene. Rotate any credential that was pasted into chat, tickets, or screenshots.
